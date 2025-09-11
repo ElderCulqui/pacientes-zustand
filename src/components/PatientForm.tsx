@@ -2,15 +2,38 @@ import { useForm } from "react-hook-form"
 import Error from "./Error"
 import type { DraftPatient } from "../types"
 import { usePatientStore } from "../store"
+import { useMemo } from "react"
+import { toast } from "react-toastify"
 
 export default function PatientForm() {
 
-    const { addPatient } = usePatientStore()
-    const { register, handleSubmit, formState: { errors } } = useForm<DraftPatient>()
+    const addPatient = usePatientStore(state => state.addPatient)
+    const activeId = usePatientStore(state => state.activeId)
+    const patients = usePatientStore(state => state.patients)
+    const updatePatient = usePatientStore(state => state.updatePatient)
+
+    const { register, handleSubmit, setValue, formState: { errors }, reset } = useForm<DraftPatient>()
+
+    useMemo(() => {
+       if (activeId) {
+            const activePatient = patients.filter(patient => patient.id === activeId)[0]
+            setValue('name', activePatient.name)
+            setValue('caretaker', activePatient.caretaker)
+            setValue('email', activePatient.email)
+            setValue('date', activePatient.date.toString())
+            setValue('symptoms', activePatient.symptoms)
+       } 
+    }, [activeId])
 
     const registerPatient = (data: DraftPatient) => {
-        // console.log(data)
-        addPatient(data)
+        if (activeId) { 
+            updatePatient(data)
+            toast.info('Paciente actualizado correctamente')
+        } else {
+            addPatient(data)
+            toast.success('Paciente registrado correctamente')
+        }
+        reset()
     }
   
     return (
@@ -127,7 +150,7 @@ export default function PatientForm() {
                 <input
                     type="submit"
                     className="bg-indigo-600 w-full p-3 text-white uppercase font-bold hover:bg-indigo-700 cursor-pointer transition-colors"
-                    value='Guardar Paciente'
+                    value={activeId ? 'Actualizar Paciente' : 'Guardar Paciente'}
                 />
             </form> 
         </div>

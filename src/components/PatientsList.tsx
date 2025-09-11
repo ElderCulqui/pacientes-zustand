@@ -15,7 +15,7 @@ export default function PatientsList() {
             <span className="text-indigo-600 font-bold">Pacientes y Citas</span>
           </p>
           {patients.map( patient => (
-            <PatientDetails patient={patient} />
+            <PatientDetails patient={patient} key={patient.id} />
           ))}
         </>
       ) : (
